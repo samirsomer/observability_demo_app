@@ -1,0 +1,55 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: demo_gateway
+    ports:
+      - "8010:8010"
+    environment:
+      - ORDERS_URL=http://orders:8001
+    depends_on:
+      - orders
+    networks:
+      - obs_net
+
+
+  orders:
+    build:
+      context: .
+      dockerfile: orders/Dockerfile
+    container_name: demo_orders
+    environment:
+      - INVENTORY_URL=http://inventory:8003
+      - PAYMENTS_URL=http://payments:8002
+    depends_on:
+      - inventory
+      - payments
+    ports:
+    - "8001:8001"
+    networks:
+      - obs_net
+
+  payments:
+    build:
+      context: .
+      dockerfile: payments/Dockerfile
+    container_name: demo_payments
+    ports:
+    - "8002:8002"
+    networks:
+      - obs_net
+
+  inventory:
+    build:
+      context: .
+      dockerfile: inventory/Dockerfile
+    container_name: demo_inventory
+    ports:
+    - "8003:8003"
+    networks:
+      - obs_net
+
+networks:
+  obs_net:
+    external: true
